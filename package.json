@@ -1,0 +1,13 @@
+{
+  "name": "laozhang-house-survey",
+  "version": "1.0.0",
+  "description": "老张房产观 · 购房需求问卷系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "bcryptjs": "^2.4.3"
+  }
+}

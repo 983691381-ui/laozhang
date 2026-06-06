@@ -1,0 +1,11 @@
+# Render 部署配置 (免费)
+# 使用方法: 上传到 GitHub，在 Render.com 导入即可
+
+services:
+  - type: web
+    name: laozhang-house-survey
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    plan: free
+    healthCheckPath: /

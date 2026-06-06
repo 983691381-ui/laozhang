@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>老张房产观 · 购房需求问卷</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f5f0eb;color:#2c2c2c;min-height:100vh;-webkit-tap-highlight-color:transparent}
+  .container{max-width:1060px;margin:0 auto;padding:28px 16px 50px;position:relative;z-index:1}
+  .header{position:relative;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);border-radius:18px;padding:32px 34px;margin-bottom:24px;overflow:hidden;box-shadow:0 8px 40px rgba(15,52,96,.25)}
+  .header::before{content:'';position:absolute;top:-60%;right:-15%;width:500px;height:500px;background:radial-gradient(circle,rgba(210,180,140,.07)0%,transparent 60%);border-radius:50%}
+  .header-inner{position:relative;z-index:1;display:flex;align-items:center;gap:16px}
+  .header-icon{flex-shrink:0;width:48px;height:48px}
+  .header-icon svg{width:100%;height:100%}
+  .header-text{flex:1;min-width:0}
+  .header-text h1{font-size:24px;font-weight:900;color:#fff;letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.2);line-height:1.2}
+  .header-text h1 span{color:#c9a96e}
+  .header-text p{font-size:13px;color:rgba(255,255,255,.55);margin-top:2px;font-weight:300;letter-spacing:.5px}
+  .header-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .admin-login-btn{background:rgba(255,255,255,.06);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);padding:5px 12px;border-radius:16px;font-size:11px;font-family:inherit;white-space:nowrap;color:rgba(255,255,255,.4);cursor:pointer;transition:all .3s}
+  .admin-login-btn:hover{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7)}
+  .admin-login-btn.logged-in{color:#c9a96e;border-color:rgba(201,169,110,.3);background:rgba(201,169,110,.1)}
+  .admin-badge{display:none;background:rgba(201,169,110,.15);color:#c9a96e;padding:2px 8px;border-radius:10px;font-size:10px;white-space:nowrap}
+  .privacy-banner{background:linear-gradient(135deg,rgba(15,52,96,.04),rgba(26,26,46,.03));border:1px solid rgba(15,52,96,.08);border-radius:14px;padding:14px 20px;margin-bottom:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .privacy-banner .shield{font-size:28px;flex-shrink:0}
+  .privacy-banner .txt{flex:1;min-width:0}
+  .privacy-banner .txt strong{font-size:14px;color:#1a1a2e;display:block}
+  .privacy-banner .txt span{font-size:12px;color:#888;line-height:1.5;display:block;margin-top:2px}
+  .privacy-banner .badges{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+  .privacy-banner .badges .badge{font-size:11px;padding:4px 12px;border-radius:20px;background:rgba(15,52,96,.06);color:#0f3460;display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .tabs{display:flex;gap:4px;margin-bottom:22px;background:rgba(255,255,255,.7);backdrop-filter:blur(12px);border-radius:12px;padding:4px;box-shadow:0 2px 12px rgba(0,0,0,.04);border:1px solid rgba(255,255,255,.6)}
+  .tab-btn{flex:1;padding:10px 12px;border:none;background:transparent;font-size:13px;font-weight:600;cursor:pointer;border-radius:9px;transition:all .35s;color:#999;letter-spacing:.3px;font-family:inherit;white-space:nowrap}
+  .tab-btn:hover{color:#666}
+  .tab-btn.active{background:linear-gradient(135deg,#1a1a2e,#0f3460);color:#fff;box-shadow:0 4px 14px rgba(15,52,96,.25)}
+  .tab-btn.hidden{display:none}
+  .tab-content{display:none}
+  .tab-content.active{display:block}
+  .card{background:rgba(255,255,255,.85);backdrop-filter:blur(16px);border-radius:18px;padding:26px 28px;box-shadow:0 2px 24px rgba(0,0,0,.04);border:1px solid rgba(255,255,255,.6);margin-bottom:20px}
+  .section-title{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #f0e8e0;font-size:15px;font-weight:700;color:#1a1a2e}
+  .section-title .icon{font-size:17px}
+  .section-title .bar{width:3px;height:16px;background:linear-gradient(180deg,#c9a96e,#b8860b);border-radius:2px;flex-shrink:0}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 22px}
+  .form-group{display:flex;flex-direction:column}
+  .form-group.full{grid-column:1/-1}
+  .form-group label{font-size:13px;font-weight:600;color:#444;margin-bottom:4px}
+  .form-group label .required{color:#c0392b}
+  .form-group label .hint{font-weight:400;color:#aaa;font-size:12px}
+  .form-group input[type="text"],.form-group input[type="tel"],.form-group input[type="number"],.form-group select,.form-group textarea{padding:10px 12px;border:1.5px solid #e8e0d8;border-radius:9px;font-size:14px;font-family:inherit;transition:all .25s ease;outline:none;background:#fefcf9;color:#333;-webkit-appearance:none;appearance:none}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#c9a96e;box-shadow:0 0 0 4px rgba(201,169,110,.12);background:#fff}
+  .form-group textarea{resize:vertical;min-height:70px}
+  .form-group .radio-group,.form-group .checkbox-group{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px}
+  .form-group .radio-group label,.form-group .checkbox-group label{font-weight:400;font-size:13px;display:flex;align-items:center;gap:4px;cursor:pointer;padding:5px 12px;border:1.5px solid #e8e0d8;border-radius:8px;transition:all .2s;background:#fefcf9;margin:0}
+  .form-group .radio-group label:hover,.form-group .checkbox-group label:hover{border-color:#d0c0b0;background:#f8f4f0}
+  .form-group .radio-group input[type="radio"],.form-group .checkbox-group input[type="checkbox"]{width:15px;height:15px;accent-color:#b8860b}
+  .form-group .radio-group label:has(input:checked),.form-group .checkbox-group label:has(input:checked){border-color:#c9a96e;background:rgba(201,169,110,.08);box-shadow:0 0 0 1px rgba(201,169,110,.2)}
+  .subarea-wrap{margin-top:6px;display:none}
+  .subarea-wrap.show{display:block}
+  .subarea-wrap .sub-label{font-size:12px;color:#888;margin-bottom:5px}
+  .subarea-grid{display:flex;gap:5px;flex-wrap:wrap}
+  .subarea-grid label{font-size:12px;font-weight:400;display:flex;align-items:center;gap:3px;cursor:pointer;padding:5px 12px;border:1.5px solid #e8e0d8;border-radius:8px;transition:all .2s;background:#fefcf9}
+  .subarea-grid label:hover{border-color:#c9a96e;background:rgba(201,169,110,.06)}
+  .subarea-grid label:has(input:checked){border-color:#b8860b;background:rgba(201,169,110,.1);box-shadow:0 0 0 1px rgba(184,134,11,.2)}
+  .subarea-grid input[type="checkbox"]{width:14px;height:14px;accent-color:#b8860b}
+  .range-slider-group{padding:2px 0}
+  .range-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .range-header label{font-size:13px;font-weight:600;color:#444;margin:0}
+  .range-header .range-value{font-size:14px;font-weight:700;color:#b8860b;background:rgba(201,169,110,.1);padding:2px 12px;border-radius:16px}
+  .range-slider-wrap{position:relative;height:34px}
+  .range-slider-wrap input[type="range"]{position:absolute;width:100%;top:50%;transform:translateY(-50%);-webkit-appearance:none;appearance:none;background:transparent;pointer-events:none;z-index:2;height:5px;margin:0;padding:0}
+  .range-slider-wrap input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:50%;cursor:pointer;pointer-events:all;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3}
+  .range-slider-wrap input[type="range"]::-moz-range-thumb{width:20px;height:20px;background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:50%;cursor:pointer;pointer-events:all;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .range-track{position:absolute;top:50%;transform:translateY(-50%);width:100%;height:5px;background:#e8e0d8;border-radius:3px;z-index:0}
+  .range-track-fill{position:absolute;top:50%;transform:translateY(-50%);height:5px;background:linear-gradient(90deg,#c9a96e,#b8860b);border-radius:3px;z-index:1}
+  .range-labels{display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-top:1px;padding:0 2px}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{padding:10px 24px;border:none;border-radius:9px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:5px;letter-spacing:.3px}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(135deg,#1a1a2e,#0f3460);color:#fff;box-shadow:0 4px 14px rgba(15,52,96,.2)}
+  .btn-gold{background:linear-gradient(135deg,#c9a96e,#b8860b);color:#fff;box-shadow:0 4px 14px rgba(184,134,11,.2)}
+  .btn-outline{background:transparent;color:#888;border:1.5px solid #e0d8d0}
+  .btn-outline:hover{background:#f5f0eb;border-color:#ccc;color:#555}
+  .btn-success{background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;box-shadow:0 4px 14px rgba(46,125,50,.2)}
+  .btn-sm{padding:7px 14px;font-size:12px}
+  .form-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap;gap:10px}
+  .form-footer .tip{font-size:12px;color:#aaa}
+  .toast-container{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:6px;max-width:calc(100vw-32px)}
+  .toast{padding:12px 20px;border-radius:10px;color:#fff;font-size:13px;font-weight:500;opacity:0;transform:translateX(20px);transition:all .35s cubic-bezier(.4,0,.2,1);box-shadow:0 8px 30px rgba(0,0,0,.12);backdrop-filter:blur(8px)}
+  .toast.show{opacity:1;transform:translateX(0)}
+  .toast.success{background:linear-gradient(135deg,#2e7d32,#1b5e20)}
+  .toast.error{background:linear-gradient(135deg,#c62828,#8e0000)}
+  .toast.info{background:linear-gradient(135deg,#0f3460,#1a1a2e)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:18px}
+  .stat-card{background:rgba(255,255,255,.8);backdrop-filter:blur(12px);border-radius:12px;padding:12px 14px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.04);border:1px solid rgba(255,255,255,.5)}
+  .stat-card .num{font-size:20px;font-weight:800;color:#0f3460}
+  .stat-card .label{font-size:11px;color:#999;margin-top:1px}
+  .stat-card.gold .num{color:#b8860b}
+  .stat-card.green .num{color:#2e7d32}
+  .stat-card.purple .num{color:#6a1b9a}
+  .table-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+  .table-toolbar .left{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .table-toolbar .left input,.table-toolbar .left select{padding:7px 10px;border:1.5px solid #e8e0d8;border-radius:8px;font-size:12px;font-family:inherit;outline:none;background:#fefcf9}
+  .table-toolbar .left input:focus,.table-toolbar .left select:focus{border-color:#c9a96e}
+  .table-toolbar .left input{width:140px}
+  .table-wrap{overflow-x:auto;border-radius:10px;border:1px solid #f0e8e0;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:800px}
+  thead{background:linear-gradient(135deg,#1a1a2e,#0f3460)}
+  th{padding:9px 8px;text-align:left;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap;font-size:11px}
+  td{padding:7px 8px;border-bottom:1px solid #f3eee9;vertical-align:middle}
+  tbody tr:hover td{background:rgba(201,169,110,.05)}
+  tbody tr:last-child td{border-bottom:none}
+  .empty-row td{text-align:center;color:#bbb;padding:28px 16px;font-size:13px}
+  .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;margin:1px 2px;background:rgba(201,169,110,.12);color:#8d6e3f;font-weight:500}
+  .status-badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500}
+  .action-btn{padding:4px 8px;border:none;border-radius:6px;font-size:12px;cursor:pointer;background:transparent}
+  .action-btn:active{transform:scale(.9)}
+  .login-overlay,.modal-overlay,.calc-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2000;justify-content:center;align-items:center;backdrop-filter:blur(6px);padding:16px}
+  .login-overlay.show,.modal-overlay.show,.calc-overlay.show{display:flex}
+  .login-modal,.calc-modal{background:#fff;border-radius:16px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:modalIn .3s cubic-bezier(.4,0,.2,1);max-height:90vh;overflow-y:auto}
+  .calc-modal{max-width:480px}
+  .login-header{padding:24px 24px 0;text-align:center}
+  .login-header .lock-icon{width:48px;height:48px;background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px;box-shadow:0 4px 16px rgba(15,52,96,.2)}
+  .login-header h3{font-size:17px;color:#1a1a2e;font-weight:700}
+  .login-body{padding:20px 24px 24px}
+  .login-body label{font-size:13px;font-weight:600;color:#444;display:block;margin-bottom:5px}
+  .login-body input[type="password"]{width:100%;padding:11px 14px;border:1.5px solid #e8e0d8;border-radius:9px;font-size:15px;font-family:inherit;outline:none;background:#fefcf9;-webkit-appearance:none}
+  .login-body input[type="password"]:focus{border-color:#c9a96e;box-shadow:0 0 0 4px rgba(201,169,110,.12);background:#fff}
+  .login-body .login-error{color:#c62828;font-size:12px;margin-top:6px;min-height:18px}
+  .login-body .login-actions{display:flex;gap:8px;margin-top:16px}
+  .login-body .login-actions .btn{flex:1;justify-content:center}
+  @keyframes modalIn{from{transform:scale(.92) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  .modal{background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:modalIn .3s cubic-bezier(.4,0,.2,1)}
+  .modal-header{padding:18px 22px 0;display:flex;justify-content:space-between;align-items:center}
+  .modal-header h3{font-size:17px;color:#1a1a2e}
+  .modal-close{width:30px;height:30px;border:none;background:#f5f0eb;border-radius:50%;font-size:18px;cursor:pointer;color:#888;flex-shrink:0}
+  .modal-body{padding:14px 22px 22px}
+  .detail-row{display:flex;padding:7px 0;border-bottom:1px solid #f5f0eb}
+  .detail-label{width:100px;color:#999;font-size:12px;flex-shrink:0}
+  .detail-value{font-size:12px;color:#333;word-break:break-word;line-height:1.5}
+  .detail-section-title{font-weight:700;color:#1a1a2e;font-size:13px;padding:10px 0 6px;border-bottom:2px solid #f0e8e0;margin-bottom:2px}
+  .calc-header{padding:22px 24px 0;text-align:center}
+  .calc-header .calc-icon{width:48px;height:48px;background:linear-gradient(135deg,#c9a96e,#b8860b);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 10px;box-shadow:0 4px 16px rgba(184,134,11,.25)}
+  .calc-header h3{font-size:17px;color:#1a1a2e;font-weight:700}
+  .calc-body{padding:16px 24px 22px}
+  .calc-item{margin-bottom:14px}
+  .calc-item label{font-size:13px;font-weight:600;color:#444;display:flex;justify-content:space-between}
+  .calc-item label span{color:#b8860b;font-weight:700}
+  .calc-item input[type="number"]{width:100%;padding:10px 12px;border:1.5px solid #e8e0d8;border-radius:9px;font-size:14px;font-family:inherit;outline:none;background:#fefcf9;margin-top:3px}
+  .calc-item input[type="number"]:focus{border-color:#c9a96e}
+  .calc-item input[type="range"]{width:100%;-webkit-appearance:none;appearance:none;height:5px;background:#e8e0d8;border-radius:3px;outline:none}
+  .calc-item input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:linear-gradient(135deg,#c9a96e,#b8860b);border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .calc-item input[type="range"]::-moz-range-thumb{width:18px;height:18px;background:linear-gradient(135deg,#c9a96e,#b8860b);border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .calc-result{border-top:2px solid #f0e8e0;padding-top:14px;margin-top:6px}
+  .calc-result-row{display:flex;justify-content:space-between;padding:5px 0;font-size:14px}
+  .calc-result-row .calc-rl{color:#888}
+  .calc-result-row .calc-rv{font-weight:700;color:#1a1a2e}
+  .calc-result-row.highlight .calc-rv{color:#b8860b;font-size:18px;font-weight:900}
+  .calc-note{font-size:11px;color:#aaa;margin-top:6px;text-align:center}
+  .footer-privacy{text-align:center;padding:24px 16px 10px;border-top:1px solid rgba(0,0,0,.04);margin-top:20px}
+  .footer-privacy .seal{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.5);backdrop-filter:blur(8px);padding:8px 20px;border-radius:30px;border:1px solid rgba(255,255,255,.6);font-size:12px;color:#666;margin-bottom:8px}
+  .footer-privacy .seal .lock{font-size:16px}
+  .footer-privacy p{font-size:11px;color:#999;line-height:1.6;max-width:600px;margin:0 auto}
+  @media(max-width:992px){.form-grid{grid-template-columns:1fr 1fr}.header{padding:24px 20px}.header-text h1{font-size:20px}}
+  @media(max-width:768px){
+    .container{padding:12px 10px 36px}
+    .header{padding:16px 14px;border-radius:14px}
+    .header-icon{width:38px;height:38px}
+    .header-text h1{font-size:17px;letter-spacing:1px}
+    .header-text p{font-size:11px}
+    .header-actions .admin-login-btn{font-size:10px;padding:4px 8px}
+    .privacy-banner{padding:12px 14px;flex-direction:column;align-items:flex-start;gap:8px}
+    .privacy-banner .shield{font-size:22px}
+    .privacy-banner .txt strong{font-size:13px}
+    .card{padding:16px;border-radius:14px}
+    .form-grid{grid-template-columns:1fr;gap:12px}
+    .section-title{font-size:14px;margin-bottom:10px}
+    .tabs{gap:3px;padding:3px}
+    .tab-btn{font-size:12px;padding:8px 6px}
+    .stats{grid-template-columns:1fr 1fr;gap:8px}
+    .stat-card{padding:10px;font-size:17px}
+    .table-toolbar{flex-direction:column;align-items:stretch}
+    .table-toolbar .left{flex-direction:column}
+    .table-toolbar .left input{width:100%}
+    .form-footer{flex-direction:column;align-items:stretch}
+    .form-footer .btn-row{justify-content:center}
+    .footer-privacy{padding:16px 12px 8px}
+  }
+  @media(max-width:480px){
+    .stats{grid-template-columns:1fr 1fr;gap:6px}
+    .form-group .radio-group label,.form-group .checkbox-group label,.subarea-grid label{flex:1;min-width:65px;justify-content:center;font-size:12px}
+    .btn{padding:8px 16px;font-size:13px}
+  }
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#d0c8c0;border-radius:3px}
+  /* 加载动画 */
+  .loading-spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-overlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:3000;justify-content:center;align-items:center;backdrop-filter:blur(2px)}
+  .loading-overlay.show{display:flex}
+  .loading-box{background:#fff;padding:24px 32px;border-radius:14px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+  .loading-box .spinner{width:32px;height:32px;border:3px solid #e8e0d8;border-top-color:#b8860b;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}
+  .loading-box p{font-size:14px;color:#666}
+</style>
+</head>
+<body>
+
+<!-- 加载遮罩 -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <p id="loadingText">提交中...</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ===== Header ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-icon">
+        <svg viewBox="0 0 48 48" fill="none">
+          <rect x="5" y="20" width="38" height="26" rx="3" fill="#c9a96e" opacity=".9"/>
+          <rect x="9" y="26" width="7" height="7" rx="1" fill="#1a1a2e" opacity=".3"/>
+          <rect x="20.5" y="26" width="7" height="7" rx="1" fill="#1a1a2e" opacity=".3"/>
+          <rect x="32" y="26" width="7" height="7" rx="1" fill="#1a1a2e" opacity=".3"/>
+          <path d="M3 22 L24 3 L45 22" stroke="#c9a96e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+          <rect x="19" y="34" width="10" height="12" rx="1.5" fill="#e8e0d8" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>老张房产<span>观</span></h1>
+        <p>购房需求问卷 · 一对一精准服务</p>
+      </div>
+      <div class="header-actions">
+        <span class="admin-badge" id="adminBadge">👑 管理员</span>
+        <button class="admin-login-btn" id="adminLoginBtn" onclick="toggleLoginModal()">🔐 管理</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ===== 隐私承诺 ===== -->
+  <div class="privacy-banner">
+    <div class="shield">🛡️</div>
+    <div class="txt">
+      <strong>您的隐私，我们全力守护</strong>
+      <span>您填写的信息经加密传输，仅用于为您匹配合适房源，绝不泄露给任何第三方</span>
+    </div>
+    <div class="badges">
+      <span class="badge">🔒 加密传输</span>
+      <span class="badge">🤝 保密承诺</span>
+      <span class="badge">✅ 安心填写</span>
+    </div>
+  </div>
+
+  <!-- ===== Tabs ===== -->
+  <nav class="tabs" id="tabNav">
+    <button class="tab-btn active" data-tab="form">📝 填写问卷</button>
+    <button class="tab-btn hidden" data-tab="records" id="recordsTabBtn">📋 记录管理</button>
+  </nav>
+
+  <!-- ===== TAB 1: Form ===== -->
+  <div id="tab-form" class="tab-content active">
+    <div class="card">
+      <form id="surveyForm">
+        <input type="hidden" id="editId" value="">
+
+        <div class="section-title"><span class="bar"></span><span class="icon">📌</span> 基本信息</div>
+        <div class="form-grid">
+          <div class="form-group"><label>姓名 <span class="required">*</span></label><input type="text" id="name" placeholder="请输入您的姓名"></div>
+          <div class="form-group"><label>电话 <span class="required">*</span></label><input type="tel" id="phone" placeholder="请输入您的手机号"></div>
+          <div class="form-group"><label>性别</label>
+            <div class="radio-group"><label><input type="radio" name="gender" value="男"> 男</label><label><input type="radio" name="gender" value="女" checked> 女</label></div>
+          </div>
+          <div class="form-group"><label>年龄段</label>
+            <select id="age"><option value="">请选择</option><option value="25岁以下">25岁以下</option><option value="25-30岁">25~30岁</option><option value="31-40岁">31~40岁</option><option value="41-50岁">41~50岁</option><option value="51-60岁">51~60岁</option><option value="60岁以上">60岁以上</option></select>
+          </div>
+          <div class="form-group"><label>职业</label><input type="text" id="occupation" placeholder="如 IT工程师、教师…"></div>
+          <div class="form-group"><label>家庭结构</label>
+            <select id="family"><option value="">请选择</option><option value="单身">单身</option><option value="情侣/两口之家">情侣/两口之家</option><option value="三口之家（有子女）">三口之家（有子女）</option><option value="三代同堂">三代同堂</option><option value="其他">其他</option></select>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:20px"><span class="bar"></span><span class="icon">🏡</span> 购房需求</div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>意向区域 <span class="required">*</span></label>
+            <select id="areaDistrict" onchange="updateSubareas()">
+              <option value="">请选择区域</option>
+              <option value="和平区">和平区</option><option value="沈河区">沈河区</option><option value="皇姑区">皇姑区</option>
+              <option value="大东区">大东区</option><option value="浑南区">浑南区</option><option value="于洪区">于洪区</option>
+              <option value="沈北新区">沈北新区</option><option value="苏家屯区">苏家屯区</option><option value="铁西区">铁西区</option>
+            </select>
+            <div class="subarea-wrap" id="subareaWrap">
+              <div class="sub-label">🏘️ 选择意向板块（可多选）</div>
+              <div class="subarea-grid" id="subareaGrid"></div>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <div class="range-slider-group">
+              <div class="range-header"><label>总价预算 <span class="required">*</span></label><span class="range-value" id="budgetDisplay">80~120万</span></div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <div style="flex:1;min-width:0">
+                  <div class="range-slider-wrap"><div class="range-track"></div><div class="range-track-fill" id="budgetFill"></div>
+                    <input type="range" class="range-min" data-group="budget" min="30" max="300" value="80" step="10">
+                    <input type="range" class="range-max" data-group="budget" min="30" max="300" value="120" step="10">
+                  </div>
+                  <div class="range-labels"><span>30万</span><span>300万</span></div>
+                </div>
+                <button type="button" class="btn btn-gold btn-sm" onclick="openCalc()" style="white-space:nowrap">🧮 算月供</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group full"><div class="range-slider-group"><div class="range-header"><label>户型需求</label><span class="range-value" id="layoutDisplay">两室~三室</span></div><div class="range-slider-wrap"><div class="range-track"></div><div class="range-track-fill" id="layoutFill"></div><input type="range" class="range-min" data-group="layout" min="1" max="4" value="2" step="1"><input type="range" class="range-max" data-group="layout" min="1" max="4" value="3" step="1"></div><div class="range-labels"><span>一室</span><span>两室</span><span>三室</span><span>四室+</span></div></div></div>
+          <div class="form-group full"><div class="range-slider-group"><div class="range-header"><label>面积需求</label><span class="range-value" id="sizeDisplay">70~110 m²</span></div><div class="range-slider-wrap"><div class="range-track"></div><div class="range-track-fill" id="sizeFill"></div><input type="range" class="range-min" data-group="size" min="50" max="200" value="70" step="10"><input type="range" class="range-max" data-group="size" min="50" max="200" value="110" step="10"></div><div class="range-labels"><span>50 m²</span><span>200 m²+</span></div></div></div>
+          <div class="form-group full"><div class="range-slider-group"><div class="range-header"><label>楼层偏好</label><span class="range-value" id="floorDisplay">5~15层</span></div><div class="range-slider-wrap"><div class="range-track"></div><div class="range-track-fill" id="floorFill"></div><input type="range" class="range-min" data-group="floor" min="1" max="30" value="5" step="1"><input type="range" class="range-max" data-group="floor" min="1" max="30" value="15" step="1"></div><div class="range-labels"><span>1层</span><span>30层</span></div></div></div>
+
+          <div class="form-group"><label>房屋类型</label><select id="houseType"><option value="">请选择</option><option value="高层住宅">高层住宅</option><option value="小高层">小高层</option><option value="多层/洋房">多层/洋房</option><option value="别墅">别墅</option><option value="公寓">公寓</option><option value="不限">不限</option></select></div>
+          <div class="form-group"><label>装修要求</label><select id="decoration"><option value="">请选择</option><option value="毛坯">毛坯</option><option value="简装">简装</option><option value="精装">精装</option><option value="不限">不限</option></select></div>
+          <div class="form-group"><label>朝向偏好</label><select id="orientation"><option value="">请选择</option><option value="南北通透">南北通透</option><option value="朝南">朝南</option><option value="朝东">朝东</option><option value="朝西">朝西</option><option value="朝北">朝北</option><option value="不限">不限</option></select></div>
+          <div class="form-group"><label>产权性质</label><select id="propertyType"><option value="">请选择</option><option value="商品房（70年产权）">商品房（70年产权）</option><option value="公寓（40/50年产权）">公寓（40/50年产权）</option><option value="不限">不限</option></select></div>
+          <div class="form-group"><label>购房目的</label><div class="radio-group"><label><input type="radio" name="purpose" value="自住" checked> 自住</label><label><input type="radio" name="purpose" value="投资"> 投资</label><label><input type="radio" name="purpose" value="学区房"> 学区房</label><label><input type="radio" name="purpose" value="养老"> 养老</label><label><input type="radio" name="purpose" value="婚房"> 婚房</label><label><input type="radio" name="purpose" value="改善型"> 改善型</label><label><input type="radio" name="purpose" value="其他"> 其他</label></div></div>
+          <div class="form-group"><label>购房状态</label><select id="status"><option value="正在看房">正在看房</option><option value="已看未定">已看未定</option><option value="准备入手">准备入手</option><option value="已购买">已购买</option><option value="暂不考虑">暂不考虑</option></select></div>
+          <div class="form-group"><label>计划购房时间</label><select id="timeline"><option value="">请选择</option><option value="1个月内">1个月内</option><option value="1-3个月">1~3个月</option><option value="3-6个月">3~6个月</option><option value="6-12个月">6~12个月</option><option value="12个月以上">12个月以上</option><option value="待定">待定</option></select></div>
+          <div class="form-group"><label>付款方式</label><select id="payment"><option value="">请选择</option><option value="全款">全款</option><option value="商业贷款">商业贷款</option><option value="公积金贷款">公积金贷款</option><option value="组合贷款">组合贷款</option></select></div>
+          <div class="form-group"><label>首付比例</label><select id="downPayment"><option value="">请选择</option><option value="30%以下">30%以下</option><option value="30%">30%</option><option value="40%">40%</option><option value="50%">50%</option><option value="70%">70%</option><option value="90%以上">90%以上</option></select></div>
+        </div>
+
+        <div class="section-title" style="margin-top:20px"><span class="bar"></span><span class="icon">⭐</span> 核心关注点 <span class="hint">（可多选）</span></div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <div class="checkbox-group">
+              <label><input type="checkbox" name="concern" value="地铁交通"> 🚇 地铁交通</label>
+              <label><input type="checkbox" name="concern" value="商业配套"> 🛍️ 商业配套</label>
+              <label><input type="checkbox" name="concern" value="学区资源"> 📚 学区资源</label>
+              <label><input type="checkbox" name="concern" value="医疗配套"> 🏥 医疗配套</label>
+              <label><input type="checkbox" name="concern" value="公园绿化"> 🌳 公园绿化</label>
+              <label><input type="checkbox" name="concern" value="交通便利"> 🚌 交通便利</label>
+              <label><input type="checkbox" name="concern" value="物业服务"> 🏢 物业服务</label>
+              <label><input type="checkbox" name="concern" value="停车位"> 🚗 停车位</label>
+              <label><input type="checkbox" name="concern" value="升值潜力"> 📈 升值潜力</label>
+              <label><input type="checkbox" name="concern" value="居住环境"> 🌿 居住环境</label>
+              <label><input type="checkbox" name="concern" value="邻里素质"> 👥 邻里素质</label>
+              <label><input type="checkbox" name="concern" value="周边配套"> 🏪 周边配套</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:20px"><span class="bar"></span><span class="icon">💬</span> 其他信息</div>
+        <div class="form-grid">
+          <div class="form-group full"><label>其他需求/备注</label><textarea id="note" placeholder="请补充您的其他需求，如：&#10;• 对小区环境、物业服务的要求&#10;• 距离工作地点/学校的通勤需求&#10;• 是否有宠物、老人、小孩等特殊需求…" rows="3"></textarea></div>
+          <div class="form-group full"><label>您是如何了解到我们的？</label>
+            <div class="radio-group"><label><input type="radio" name="source" value="朋友推荐"> 朋友推荐</label><label><input type="radio" name="source" value="媒体直播"> 媒体直播</label><label><input type="radio" name="source" value="线下门店"> 线下门店</label><label><input type="radio" name="source" value="网络视频" checked> 网络视频</label></div>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <span class="tip">🛡️ 信息加密传输 · 带 <span style="color:#c0392b">*</span> 为必填</span>
+          <div class="btn-row">
+            <button type="reset" class="btn btn-outline" onclick="return confirmReset()">🔄 重置</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">📩 提交问卷</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== TAB 2: Records ===== -->
+  <div id="tab-records" class="tab-content">
+    <div class="stats" id="statsRow"></div>
+    <div class="card">
+      <div class="table-toolbar">
+        <div class="left">
+          <input type="text" id="searchInput" placeholder="🔍 搜索姓名、电话、区域…">
+          <select id="filterArea"><option value="">全部区域</option><option value="和平区">和平区</option><option value="沈河区">沈河区</option><option value="皇姑区">皇姑区</option><option value="大东区">大东区</option><option value="浑南区">浑南区</option><option value="于洪区">于洪区</option><option value="沈北新区">沈北新区</option><option value="苏家屯区">苏家屯区</option><option value="铁西区">铁西区</option></select>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success btn-sm" onclick="exportExcel()">📥 导出 Excel</button>
+          <button class="btn btn-warning btn-sm" onclick="exportJSON()">📤 导出 JSON</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAllRecords()">🗑 清空</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>姓名</th><th>电话</th><th>区域</th><th>板块</th><th>预算</th><th>户型</th><th>面积</th><th>楼层</th><th>关注点</th><th>目的</th><th>状态</th><th>时间</th><th>操作</th></tr>
+          </thead>
+          <tbody id="recordsBody"><tr class="empty-row"><td colspan="14">📭 暂无记录</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 底部隐私 -->
+<div class="footer-privacy">
+  <div class="seal"><span class="lock">🔒</span> 老张房产观 · 客户信息保密承诺书</div>
+  <p>我们郑重承诺：您在本问卷中提供的所有个人信息仅用于为您提供更精准的房源匹配服务。<br>未经您本人明确授权，我们绝不会将您的信息透露给任何第三方。您的信任，是我们最大的财富。</p>
+  <p style="margin-top:6px;font-size:10px;color:#bbb">© 2026 老张房产观 · 数据加密传输 · 安全有保障</p>
+</div>
+
+<!-- ===== 登录弹窗 ===== -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-modal">
+    <div class="login-header"><div class="lock-icon">🔐</div><h3>管理员验证</h3><p style="font-size:12px;color:#999;margin-top:3px">请输入管理密码查看问卷记录</p></div>
+    <div class="login-body">
+      <label for="adminPassword">管理密码</label>
+      <input type="password" id="adminPassword" placeholder="请输入密码" autocomplete="off" onkeydown="if(event.key==='Enter')adminLogin()">
+      <div class="login-error" id="loginError"></div>
+      <div class="login-actions">
+        <button class="btn btn-outline" onclick="closeLoginModal()">取消</button>
+        <button class="btn btn-primary" onclick="adminLogin()">验证登录</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 详情弹窗 ===== -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header"><h3>📄 问卷详情</h3><button class="modal-close" onclick="closeDetail()">&times;</button></div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- ===== 贷款计算器 ===== -->
+<div class="calc-overlay" id="calcOverlay">
+  <div class="calc-modal">
+    <div class="calc-header"><div class="calc-icon">🧮</div><h3>贷款计算器</h3><p style="font-size:12px;color:#999;margin-top:2px">快速计算月供和利息</p></div>
+    <div class="calc-body">
+      <div class="calc-item"><label>房屋总价 <span id="calcTotalLabel">100 万元</span></label><input type="number" id="calcTotal" value="100" min="10" max="1000" step="5" oninput="updateCalcSliders();doCalc()"></div>
+      <div class="calc-item"><label>首付比例 <span id="calcDownLabel">30%</span></label><input type="range" id="calcDown" min="10" max="70" value="30" step="5" oninput="updateCalcLabels();doCalc()"></div>
+      <div class="calc-item"><label>贷款年限 <span id="calcYearLabel">20 年</span></label><input type="range" id="calcYear" min="1" max="30" value="20" step="1" oninput="updateCalcLabels();doCalc()"></div>
+      <div class="calc-item"><label>年利率 <span id="calcRateLabel">3.85%</span></label><input type="range" id="calcRate" min="1" max="6" value="3.85" step="0.05" oninput="updateCalcLabels();doCalc()"></div>
+      <div class="calc-result">
+        <div class="calc-result-row highlight"><span class="calc-rl">💰 月供（等额本息）</span><span class="calc-rv" id="calcMonthly">-- 元</span></div>
+        <div class="calc-result-row"><span class="calc-rl">贷款总额</span><span class="calc-rv" id="calcLoanAmount">-- 元</span></div>
+        <div class="calc-result-row"><span class="calc-rl">利息总额</span><span class="calc-rv" id="calcTotalInterest">-- 元</span></div>
+        <div class="calc-result-row"><span class="calc-rl">还款总额</span><span class="calc-rv" id="calcTotalPayment">-- 元</span></div>
+      </div>
+      <div class="calc-note">* 以上结果仅供参考，实际以银行审批为准</div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-outline" onclick="closeCalc()" style="flex:1;justify-content:center">关闭</button>
+        <button class="btn btn-primary" onclick="applyCalcToBudget()" style="flex:1;justify-content:center">📌 应用到预算</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== API 基础地址 =====
+const API_BASE = window.location.origin;
+
+// ===== 区域→板块 =====
+const SUBAREAS = {
+  '和平区': ['太原街','南京街','南湖','三好街','西塔','长白岛','砂山','马路湾','新华广场'],
+  '沈河区': ['中街','北站','青年大街','五爱街','南塔','泉园','万柳塘','大西边门'],
+  '皇姑区': ['北行','华山路','塔湾','北陵','三台子','松山路','珠江街','黄河大街'],
+  '大东区': ['滂江街','东中街','龙之梦','洮昌街','东北大马路','联合路','长安路','望花'],
+  '浑南区': ['长青','奥体','新市府','白塔堡','深井子','营城子','桃仙','满堂','东湖'],
+  '于洪区': ['沙岭','造化','丁香湖','红旗台','平罗','马三家','于洪广场','北陵'],
+  '沈北新区': ['虎石台','正良','道义','辉山','新城子','清水台','蒲河'],
+  '苏家屯区': ['苏家屯中心','陈相','红菱','林盛','姚千','十里河','佟沟'],
+  '铁西区': ['铁西广场','兴工街','保工街','启工街','滑翔','肇工街','重工街','经济技术开发区'],
+};
+const LAYOUT_MAP = {1:'一室',2:'两室',3:'三室',4:'四室及以上'};
+
+// ===== 板块 =====
+function updateSubareas() {
+  const d = document.getElementById('areaDistrict').value;
+  const wrap = document.getElementById('subareaWrap'), grid = document.getElementById('subareaGrid');
+  if (!d||!SUBAREAS[d]) { wrap.classList.remove('show'); return; }
+  grid.innerHTML = SUBAREAS[d].map(a => `<label><input type="checkbox" name="subarea" value="${a}"> ${a}</label>`).join('');
+  wrap.classList.add('show');
+}
+function getSelectedSubareas() { return Array.from(document.querySelectorAll('input[name="subarea"]:checked')).map(c=>c.value); }
+
+// ===== 双滑块 =====
+function initRangeSlider(g) {
+  const mi = document.querySelector(`.range-min[data-group="${g}"]`), ma = document.querySelector(`.range-max[data-group="${g}"]`);
+  if(!mi||!ma) return;
+  const fill = document.getElementById(g+'Fill'), disp = document.getElementById(g+'Display');
+  function up(){
+    let a=parseFloat(mi.value),b=parseFloat(ma.value);
+    if(a>b){[mi.value,ma.value]=[ma.value,mi.value];[a,b]=[b,a];}
+    const pctA=((a-parseFloat(mi.min))/(parseFloat(mi.max)-parseFloat(mi.min)))*100;
+    const pctB=((b-parseFloat(mi.min))/(parseFloat(mi.max)-parseFloat(mi.min)))*100;
+    fill.style.left=pctA+'%'; fill.style.width=(pctB-pctA)+'%';
+    switch(g){
+      case'budget':disp.textContent=a+'~'+b+'万';break;
+      case'layout':disp.textContent=LAYOUT_MAP[a]+'~'+LAYOUT_MAP[b];break;
+      case'size':disp.textContent=(a===200?'200+':a)+'~'+(b===200?'200+':b)+' m²';break;
+      case'floor':disp.textContent=a+'~'+b+'层';break;
+    }
+  }
+  mi.addEventListener('input',up); ma.addEventListener('input',up); up();
+}
+function getSliderValue(g){
+  const mi=document.querySelector(`.range-min[data-group="${g}"]`), ma=document.querySelector(`.range-max[data-group="${g}"]`);
+  const a=Math.min(parseFloat(mi.value),parseFloat(ma.value)), b=Math.max(parseFloat(mi.value),parseFloat(ma.value));
+  switch(g){
+    case'budget':return a+'~'+b+'万';
+    case'layout':return LAYOUT_MAP[a]+'~'+LAYOUT_MAP[b];
+    case'size':return(a===200?'200+':a)+'~'+(b===200?'200+':b)+'m²';
+    case'floor':return a+'~'+b+'层';
+  }
+}
+function setSliderValue(g,val){
+  if(!val)return;
+  const mi=document.querySelector(`.range-min[data-group="${g}"]`),ma=document.querySelector(`.range-max[data-group="${g}"]`);
+  if(!mi||!ma)return;
+  let a,b;
+  if(g==='layout'){const rev={'一室':1,'两室':2,'三室':3,'四室及以上':4,'四室+':4};const p=val.split('~');a=rev[p[0]]||2;b=rev[p[1]]||3;}
+  else{const c=val.replace(/[万m²层\+]/g,'').split('~');a=parseInt(c[0])||parseFloat(mi.min);b=parseInt(c[1])||parseFloat(ma.max);}
+  mi.value=Math.min(a,b);ma.value=Math.max(a,b);
+  mi.dispatchEvent(new Event('input'));ma.dispatchEvent(new Event('input'));
+}
+initRangeSlider('budget');initRangeSlider('layout');initRangeSlider('size');initRangeSlider('floor');
+
+// ===== 贷款计算器 =====
+function openCalc(){
+  const m=getSliderValue('budget').match(/(\d+)~/);
+  if(m){const s=parseInt(m[1]);document.getElementById('calcTotal').value=Math.max(10,Math.round(s/5)*5);}
+  updateCalcLabels();doCalc();document.getElementById('calcOverlay').classList.add('show');
+}
+function closeCalc(){document.getElementById('calcOverlay').classList.remove('show');}
+document.getElementById('calcOverlay').addEventListener('click',function(e){if(e.target===this)closeCalc()});
+function updateCalcLabels(){
+  document.getElementById('calcTotalLabel').textContent=document.getElementById('calcTotal').value+' 万元';
+  document.getElementById('calcDownLabel').textContent=document.getElementById('calcDown').value+'%';
+  document.getElementById('calcYearLabel').textContent=document.getElementById('calcYear').value+' 年';
+  document.getElementById('calcRateLabel').textContent=parseFloat(document.getElementById('calcRate').value).toFixed(2)+'%';
+}
+function updateCalcSliders(){updateCalcLabels();}
+function doCalc(){
+  const total=parseFloat(document.getElementById('calcTotal').value)*10000;
+  const down=parseFloat(document.getElementById('calcDown').value)/100;
+  const years=parseInt(document.getElementById('calcYear').value);
+  const rate=parseFloat(document.getElementById('calcRate').value)/100;
+  const mr=rate/12,m=years*12,loan=total*(1-down);
+  if(loan<=0||m<=0){document.getElementById('calcMonthly').textContent='-- 元';document.getElementById('calcLoanAmount').textContent='-- 元';document.getElementById('calcTotalInterest').textContent='-- 元';document.getElementById('calcTotalPayment').textContent='-- 元';return;}
+  const mp=loan*mr*Math.pow(1+mr,m)/(Math.pow(1+mr,m)-1);
+  const tp=mp*m,ti=tp-loan;
+  document.getElementById('calcMonthly').textContent='¥ '+Math.round(mp).toLocaleString();
+  document.getElementById('calcLoanAmount').textContent='¥ '+Math.round(loan).toLocaleString();
+  document.getElementById('calcTotalInterest').textContent='¥ '+Math.round(ti).toLocaleString();
+  document.getElementById('calcTotalPayment').textContent='¥ '+Math.round(tp).toLocaleString();
+}
+function applyCalcToBudget(){
+  const total=parseFloat(document.getElementById('calcTotal').value);
+  setSliderValue('budget',Math.max(30,Math.round(total/10)*10-20)+'~'+Math.min(300,Math.round(total/10)*10+10)+'万');
+  closeCalc();showToast('已按总价 '+total+' 万调整预算');
+}
+
+// ===== 加载动画 =====
+function showLoading(text) {
+  document.getElementById('loadingText').textContent = text || '加载中...';
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+
+// ===== Toast =====
+function showToast(msg,tp){
+  const c=document.getElementById('toastContainer'),t=document.createElement('div');
+  t.className='toast '+(tp||'success');t.textContent=msg;c.appendChild(t);
+  requestAnimationFrame(()=>t.classList.add('show'));
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400)},2800);
+}
+
+// ===== API 调用 =====
+async function apiFetch(url, options = {}) {
+  const token = localStorage.getItem('admin_token');
+  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  if (token) headers['X-Admin-Token'] = token;
+  try {
+    const res = await fetch(API_BASE + url, { ...options, headers });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '请求失败');
+    return data;
+  } catch (err) {
+    throw err;
+  }
+}
+
+// ===== 管理员 =====
+async function isAdmin() {
+  const token = localStorage.getItem('admin_token');
+  if (!token) return false;
+  try {
+    const res = await apiFetch('/api/verify');
+    if (res.valid) return true;
+  } catch(e) {}
+  localStorage.removeItem('admin_token');
+  return false;
+}
+
+async function checkAdminAndUpdate() {
+  const li = await isAdmin();
+  document.getElementById('recordsTabBtn').classList.toggle('hidden', !li);
+  document.getElementById('adminBadge').style.display = li ? 'inline-flex' : 'none';
+  const btn = document.getElementById('adminLoginBtn');
+  btn.textContent = li ? '🔐 后台' : '🔐 管理';
+  btn.classList.toggle('logged-in', li);
+  if (li) { renderRecords(); renderStats(); }
+}
+
+function toggleLoginModal() {
+  document.getElementById('loginOverlay').classList.add('show');
+  document.getElementById('adminPassword').value = '';
+  document.getElementById('loginError').textContent = '';
+  setTimeout(()=>document.getElementById('adminPassword').focus(),200);
+}
+function closeLoginModal(){document.getElementById('loginOverlay').classList.remove('show');}
+document.getElementById('loginOverlay').addEventListener('click',function(e){if(e.target===this)closeLoginModal()});
+
+async function adminLogin() {
+  const pwd = document.getElementById('adminPassword').value;
+  if (!pwd) { document.getElementById('loginError').textContent = '请输入管理密码'; return; }
+  try {
+    const res = await apiFetch('/api/login', {
+      method: 'POST', body: JSON.stringify({ password: pwd })
+    });
+    localStorage.setItem('admin_token', res.token);
+    closeLoginModal();
+    await checkAdminAndUpdate();
+    showToast('✅ 管理员登录成功');
+  } catch (err) {
+    document.getElementById('loginError').textContent = '密码错误';
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('adminPassword').focus();
+  }
+}
+
+function logoutAdmin() {
+  localStorage.removeItem('admin_token');
+  if (document.getElementById('tab-records').classList.contains('active')) switchTab('form');
+  document.getElementById('recordsTabBtn').classList.add('hidden');
+  document.getElementById('adminBadge').style.display = 'none';
+  const btn = document.getElementById('adminLoginBtn');
+  btn.textContent = '🔐 管理';
+  btn.classList.remove('logged-in');
+  showToast('已退出管理','info');
+}
+
+// ===== 表单校验 =====
+function validateForm(d){
+  if(!d.name.trim())return '请输入姓名';
+  if(d.name.trim().length>20)return '姓名不超过20个字';
+  if(!d.phone.trim())return '请输入电话';
+  if(!/^1\d{10}$/.test(d.phone.trim()))return '请输入正确的11位手机号';
+  if(!d.area)return '请选择意向区域';
+  if(!d.budget)return '请选择总价预算';
+  return '';
+}
+function getConcerns(){return Array.from(document.querySelectorAll('input[name="concern"]:checked')).map(c=>c.value)}
+
+// ===== 提交问卷 =====
+document.getElementById('surveyForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editId').value;
+
+  const data = {
+    name: document.getElementById('name').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    gender: document.querySelector('input[name="gender"]:checked')?.value||'',
+    age: document.getElementById('age').value,
+    occupation: document.getElementById('occupation').value.trim(),
+    family: document.getElementById('family').value,
+    area: document.getElementById('areaDistrict').value,
+    subarea: getSelectedSubareas().join('、'),
+    budget: getSliderValue('budget'),
+    layout: getSliderValue('layout'),
+    size: getSliderValue('size'),
+    floor: getSliderValue('floor'),
+    houseType: document.getElementById('houseType').value,
+    decoration: document.getElementById('decoration').value,
+    orientation: document.getElementById('orientation').value,
+    propertyType: document.getElementById('propertyType').value,
+    purpose: document.querySelector('input[name="purpose"]:checked')?.value||'',
+    status: document.getElementById('status').value,
+    timeline: document.getElementById('timeline').value,
+    payment: document.getElementById('payment').value,
+    downPayment: document.getElementById('downPayment').value,
+    concerns: getConcerns(),
+    note: document.getElementById('note').value.trim(),
+    source: document.querySelector('input[name="source"]:checked')?.value||'',
+  };
+
+  const err = validateForm(data);
+  if (err) { showToast(err, 'error'); return; }
+
+  if (editId) {
+    // 编辑
+    showLoading('更新中...');
+    try {
+      await apiFetch('/api/records/' + editId, {
+        method: 'PUT', body: JSON.stringify(data)
+      });
+      showToast('✅ 记录已更新！');
+      document.getElementById('editId').value = '';
+      document.getElementById('submitBtn').textContent = '📩 提交问卷';
+      await checkAdminAndUpdate();
+    } catch (e) { showToast(e.message, 'error'); }
+    hideLoading();
+  } else {
+    // 新增
+    showLoading('提交中...');
+    try {
+      const res = await apiFetch('/api/records', {
+        method: 'POST', body: JSON.stringify(data)
+      });
+      showToast('✅ 提交成功！感谢您的信任 🛡️');
+    } catch (e) { showToast(e.message, 'error'); }
+    hideLoading();
+  }
+
+  // 重置表单
+  this.reset();
+  document.getElementById('areaDistrict').value = '';
+  document.getElementById('subareaWrap').classList.remove('show');
+  document.getElementById('subareaGrid').innerHTML = '';
+  setSliderValue('budget','80~120万');
+  setSliderValue('layout','两室~三室');
+  setSliderValue('size','70~110m²');
+  setSliderValue('floor','5~15层');
+});
+
+// ===== 渲染记录 =====
+async function renderRecords() {
+  if (!(await isAdmin())) return;
+  try {
+    const sv = (document.getElementById('searchInput')?.value||'').trim();
+    const fa = document.getElementById('filterArea')?.value||'';
+    let url = '/api/records';
+    const params = [];
+    if (sv) params.push('search='+encodeURIComponent(sv));
+    if (fa) params.push('area='+encodeURIComponent(fa));
+    if (params.length) url += '?'+params.join('&');
+
+    const data = await apiFetch(url);
+    const records = data.records || [];
+    const tbody = document.getElementById('recordsBody');
+    if (!records.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="14">📭 没有匹配的记录</td></tr>';
+      return;
+    }
+    tbody.innerHTML = records.map((r,i)=>`
+      <tr>
+        <td>${i+1}</td>
+        <td><strong>${esc(r.name)}</strong></td>
+        <td>${esc(r.phone)}</td><td>${esc(r.area)}</td>
+        <td>${esc(r.subarea||'-')}</td>
+        <td>${esc(r.budget)}</td><td>${esc(r.layout||'-')}</td>
+        <td>${esc(r.size||'-')}</td><td>${esc(r.floor||'-')}</td>
+        <td>${(r.concerns&&r.concerns.length?r.concerns.map(c=>`<span class="tag">${esc(c)}</span>`).join(''):'-')}</td>
+        <td>${esc(r.purpose||'-')}</td>
+        <td><span class="status-badge" style="background:${r.status==='已购买'?'#e8f5e9':r.status==='准备入手'?'#fff8e1':r.status==='暂不考虑'?'#f5f5f5':'#fce4ec'};color:${r.status==='已购买'?'#2e7d32':r.status==='准备入手'?'#f57f17':r.status==='暂不考虑'?'#888':'#880e4f'}">${esc(r.status)}</span></td>
+        <td style="font-size:11px;color:#999">${esc(r.createdAt)}</td>
+        <td><button class="action-btn" onclick="viewDetail('${r.id}')">👁</button><button class="action-btn" onclick="editRecord('${r.id}')">✏️</button><button class="action-btn" onclick="deleteRecord('${r.id}')">🗑️</button></td>
+      </tr>
+    `).join('');
+  } catch(e) {
+    document.getElementById('recordsBody').innerHTML = '<tr class="empty-row"><td colspan="14">⚠️ 加载失败，请刷新重试</td></tr>';
+  }
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+document.getElementById('searchInput')?.addEventListener('input', debounce(() => renderRecords(), 300));
+document.getElementById('filterArea')?.addEventListener('change', () => renderRecords());
+
+function debounce(fn, ms) { let t; return (...args)=>{clearTimeout(t);t=setTimeout(()=>fn(...args),ms)}; }
+
+// ===== 统计 =====
+async function renderStats() {
+  if (!(await isAdmin())) return;
+  try {
+    const data = await apiFetch('/api/stats');
+    document.getElementById('statsRow').innerHTML = `
+      <div class="stat-card"><div class="num">${data.total}</div><div class="label">总记录</div></div>
+      <div class="stat-card gold"><div class="num">${data.ready}</div><div class="label">准备入手</div></div>
+      <div class="stat-card green"><div class="num">${data.bought}</div><div class="label">已购买</div></div>
+      <div class="stat-card"><div class="num">${esc(data.topArea||'-')}</div><div class="label">热门区域</div></div>
+    `;
+  } catch(e) {}
+}
+
+// ===== CRUD =====
+async function deleteRecord(id) {
+  if(!confirm('确定删除？')) return;
+  try { await apiFetch('/api/records/'+id, {method:'DELETE'}); renderRecords(); renderStats(); showToast('已删除','info'); }
+  catch(e) { showToast(e.message,'error'); }
+}
+
+async function editRecord(id) {
+  if (!(await isAdmin())) return;
+  try {
+    const data = await apiFetch('/api/records/'+id);
+    const r = data.record;
+    document.getElementById('editId').value = r.id;
+    document.getElementById('name').value = r.name;
+    document.getElementById('phone').value = r.phone;
+    const gr=document.querySelector(`input[name="gender"][value="${r.gender}"]`);if(gr)gr.checked=true;
+    document.getElementById('age').value=r.age||'';document.getElementById('occupation').value=r.occupation||'';document.getElementById('family').value=r.family||'';
+    if(r.area){document.getElementById('areaDistrict').value=r.area;updateSubareas();if(r.subarea){const vals=r.subarea.split('、');setTimeout(()=>{vals.forEach(v=>{const cb=document.querySelector(`input[name="subarea"][value="${v}"]`);if(cb)cb.checked=true})},50)}}
+    if(r.budget)setSliderValue('budget',r.budget);if(r.layout)setSliderValue('layout',r.layout);if(r.size)setSliderValue('size',r.size);if(r.floor)setSliderValue('floor',r.floor);
+    document.getElementById('houseType').value=r.houseType||'';document.getElementById('decoration').value=r.decoration||'';document.getElementById('orientation').value=r.orientation||'';document.getElementById('propertyType').value=r.propertyType||'';
+    const pr=document.querySelector(`input[name="purpose"][value="${r.purpose}"]`);if(pr)pr.checked=true;
+    document.getElementById('status').value=r.status||'正在看房';document.getElementById('timeline').value=r.timeline||'';document.getElementById('payment').value=r.payment||'';document.getElementById('downPayment').value=r.downPayment||'';
+    document.querySelectorAll('input[name="concern"]').forEach(cb=>cb.checked=false);if(r.concerns)r.concerns.forEach(c=>{const cb=document.querySelector(`input[name="concern"][value="${c}"]`);if(cb)cb.checked=true});
+    document.getElementById('note').value=r.note||'';
+    const sr=document.querySelector(`input[name="source"][value="${r.source}"]`);if(sr)sr.checked=true;
+    document.getElementById('submitBtn').textContent='💾 更新记录';switchTab('form');window.scrollTo({top:0,behavior:'smooth'});showToast('已加载数据，修改后点击更新','info');
+  } catch(e) { showToast('加载失败','error'); }
+}
+
+async function viewDetail(id) {
+  try {
+    const data = await apiFetch('/api/records/'+id);
+    const r = data.record;
+    const tags = (r.concerns&&r.concerns.length)?r.concerns.map(c=>`<span class="tag">${esc(c)}</span>`).join(''):'-';
+    document.getElementById('detailBody').innerHTML = `
+      <div class="detail-section-title">📌 基本信息</div>
+      <div class="detail-row"><span class="detail-label">姓名</span><span class="detail-value">${esc(r.name)}</span></div>
+      <div class="detail-row"><span class="detail-label">电话</span><span class="detail-value">${esc(r.phone)}</span></div>
+      <div class="detail-row"><span class="detail-label">性别</span><span class="detail-value">${esc(r.gender||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">年龄段</span><span class="detail-value">${esc(r.age||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">职业</span><span class="detail-value">${esc(r.occupation||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">家庭</span><span class="detail-value">${esc(r.family||'-')}</span></div>
+      <div class="detail-section-title">🏡 购房需求</div>
+      <div class="detail-row"><span class="detail-label">区域</span><span class="detail-value">${esc(r.area)}</span></div>
+      ${r.subarea?`<div class="detail-row"><span class="detail-label">板块</span><span class="detail-value">${esc(r.subarea)}</span></div>`:''}
+      <div class="detail-row"><span class="detail-label">预算</span><span class="detail-value">${esc(r.budget)}</span></div>
+      <div class="detail-row"><span class="detail-label">户型</span><span class="detail-value">${esc(r.layout||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">面积</span><span class="detail-value">${esc(r.size||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">楼层</span><span class="detail-value">${esc(r.floor||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">类型</span><span class="detail-value">${esc(r.houseType||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">装修</span><span class="detail-value">${esc(r.decoration||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">朝向</span><span class="detail-value">${esc(r.orientation||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">产权</span><span class="detail-value">${esc(r.propertyType||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">目的</span><span class="detail-value">${esc(r.purpose||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">状态</span><span class="detail-value">${esc(r.status)}</span></div>
+      <div class="detail-row"><span class="detail-label">时间</span><span class="detail-value">${esc(r.timeline||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">付款</span><span class="detail-value">${esc(r.payment||'-')}</span></div>
+      <div class="detail-row"><span class="detail-label">首付</span><span class="detail-value">${esc(r.downPayment||'-')}</span></div>
+      <div class="detail-section-title">⭐ 关注点</div>
+      <div class="detail-row"><span class="detail-label">关注</span><span class="detail-value">${tags}</span></div>
+      <div class="detail-section-title">💬 其他</div>
+      <div class="detail-row"><span class="detail-label">来源</span><span class="detail-value">${esc(r.source||'-')}</span></div>
+      ${r.note?`<div class="detail-row"><span class="detail-label">备注</span><span class="detail-value">${esc(r.note)}</span></div>`:''}
+      <div class="detail-row"><span class="detail-label">提交</span><span class="detail-value">${esc(r.createdAt)}</span></div>
+    `;
+    document.getElementById('detailModal').classList.add('show');
+  } catch(e) { showToast('加载失败','error'); }
+}
+function closeDetail(){document.getElementById('detailModal').classList.remove('show');}
+document.getElementById('detailModal').addEventListener('click',function(e){if(e.target===this)closeDetail()});
+
+function confirmReset(){
+  if(document.getElementById('editId').value){
+    if(!confirm('取消编辑并重置？')) return false;
+    document.getElementById('editId').value='';document.getElementById('submitBtn').textContent='📩 提交问卷';
+  }
+  return true;
+}
+
+// ===== 导出 =====
+async function exportExcel() {
+  if (!(await isAdmin())) { showToast('请先登录管理员','error'); return; }
+  try {
+    const data = await apiFetch('/api/records');
+    const r = data.records||[];
+    if (!r.length) { showToast('没有数据','error'); return; }
+    const h=['姓名','电话','性别','年龄段','职业','家庭结构','意向区域','板块','总价预算','户型','面积','楼层','房屋类型','装修要求','朝向','产权性质','购房目的','购房状态','计划购房时间','付款方式','首付比例','核心关注点','了解到我们','备注','提交时间'];
+    const rows=r.map(x=>[x.name,x.phone,x.gender||'',x.age||'',x.occupation||'',x.family||'',x.area,x.subarea||'',x.budget,x.layout||'',x.size||'',x.floor||'',x.houseType||'',x.decoration||'',x.orientation||'',x.propertyType||'',x.purpose||'',x.status,x.timeline||'',x.payment||'',x.downPayment||'',(x.concerns||[]).join('、'),x.source||'',x.note||'',x.createdAt]);
+    const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([h,...rows]);
+    ws['!cols']=h.map((_,i)=>({wch:[10,14,6,10,12,14,10,22,14,10,10,10,10,10,10,16,10,10,12,12,10,30,10,30,16][i]||12}));
+    XLSX.utils.book_append_sheet(wb,ws,'购房问卷数据');XLSX.writeFile(wb,'老张房产观_问卷数据.xlsx');showToast('✅ Excel 导出成功');
+  } catch(e) { showToast('导出失败','error'); }
+}
+
+async function exportJSON() {
+  if (!(await isAdmin())) { showToast('请先登录管理员','error'); return; }
+  try {
+    const data = await apiFetch('/api/records');
+    const r = data.records||[];
+    if(!r.length){showToast('没有数据','error');return;}
+    download(JSON.stringify(r,null,2),'老张房产观_问卷数据.json','application/json;charset=utf-8');showToast('✅ JSON 导出成功');
+  } catch(e) { showToast('导出失败','error'); }
+}
+
+async function clearAllRecords() {
+  if (!(await isAdmin())) { showToast('请先登录管理员','error'); return; }
+  if(!confirm('确定清空全部记录？不可恢复！')) return;
+  if(!confirm('再次确认：所有数据将被永久删除！')) return;
+  // 逐个删除（简化处理）
+  try {
+    const data = await apiFetch('/api/records');
+    for (const r of data.records||[]) {
+      await apiFetch('/api/records/'+r.id, {method:'DELETE'});
+    }
+    renderRecords(); renderStats(); showToast('已清空','info');
+  } catch(e) { showToast('清空失败','error'); }
+}
+
+function download(c,f,m){const b=new Blob([c],{type:m}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);}
+
+function switchTab(n){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.toggle('active',c.id==='tab-'+n));
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+// ===== 初始化 =====
+checkAdminAndUpdate();
+</script>
+</body>
+</html>
